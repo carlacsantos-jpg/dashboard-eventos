@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Executivo de Eventos</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; background:#f5f7fb; margin:0; padding:20px; }
+h1 { text-align:center; }
+.container { max-width:1200px; margin:auto; }
+.cards { display:flex; gap:15px; margin-bottom:20px; flex-wrap:wrap; }
+.card { flex:1; background:white; padding:20px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+canvas { background:white; padding:10px; border-radius:10px; }
+input { margin:20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>📊 Dashboard de Eventos</h1>
+
+<input type="file" id="upload" />
+
+<div class="cards">
+<div class="card"><b>Receita Total</b><br><span id="receita">-</span></div>
+<div class="card"><b>Público Total</b><br><span id="publico">-</span></div>
+<div class="card"><b>Melhor Cidade</b><br><span id="cidade">-</span></div>
+</div>
+
+<canvas id="grafico"></canvas>
+
+</div>
+
+<script>
+document.getElementById('upload').addEventListener('change', function(e){
+const file = e.target.files[0];
+const reader = new FileReader();
+
+reader.onload = function(evt){
+const lines = evt.target.result.split('\n').slice(1);
+
+let cidades = [];
+let receitas = [];
+let total = 0;
+let publico = 0;
+let best = {cidade:'', valor:0};
+
+lines.forEach(l => {
+let col = l.split(',');
+if(col.length > 4){
+let cidade = col[0];
+let valor = parseFloat(col[3]) || 0;
+let pub = parseFloat(col[4]) || 0;
+
+cidades.push(cidade);
+receitas.push(valor);
+total += valor;
+publico += pub;
+
+if(valor > best.valor){
+best = {cidade: cidade, valor: valor};
+}
+}
+});
+
+document.getElementById('receita').innerText = total.toLocaleString('pt-BR');
+document.getElementById('publico').innerText = publico;
+document.getElementById('cidade').innerText = best.cidade;
+
+new Chart(document.getElementById('grafico'), {
+type:'bar',
+data:{ labels:cidades, datasets:[{ label:'Receita', data:receitas }] }
+});
+};
+
+reader.readAsText(file);
+});
+</script>
+
+</body>
+</html>
